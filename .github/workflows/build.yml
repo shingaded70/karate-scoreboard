@@ -1,31 +1,48 @@
-name: Build APK
+name: Build Android and Windows
 
 on:
   workflow_dispatch:
 
 jobs:
-  build:
+  android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - name: Unzip the project
         run: unzip -q KarateScoreboard.zip
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-
       - name: Build APK
-        working-directory: KarateScoreboard
+        working-directory: KarateScoreboard/android
         run: gradle assembleDebug
-
       - uses: actions/upload-artifact@v4
         with:
-          name: KarateScoreboard-apk
-          path: KarateScoreboard/app/build/outputs/apk/debug/app-debug.apk
+          name: Android-APK
+          path: KarateScoreboard/android/app/build/outputs/apk/debug/app-debug.apk
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip the project
+        run: Expand-Archive -Path KarateScoreboard.zip -DestinationPath .
+        shell: pwsh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install
+        working-directory: KarateScoreboard/windows
+        run: npm install
+      - name: Build installer
+        working-directory: KarateScoreboard/windows
+        run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-Installer
+          path: KarateScoreboard/windows/dist/*.exe
+
